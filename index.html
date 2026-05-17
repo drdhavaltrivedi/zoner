@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zoner // Minimal Audio Workspace</title>
+    <style>
+        :root {
+            --bg-color: #0d0e12;
+            --card-bg: #15171e;
+            --accent: #4af6c3;
+            --text: #e1e1e6;
+            --text-muted: #75767f;
+            --border: #262933;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text);
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        main {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 2.5rem;
+            width: 100%;
+            max-width: 420px;
+            box-sizing: border-box;
+        }
+
+        header {
+            margin-bottom: 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        h1 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            letter-spacing: -0.025em;
+            margin: 0;
+            color: var(--accent);
+        }
+
+        .master-controls {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        button {
+            background: var(--bg-color);
+            border: 1px solid var(--border);
+            color: var(--text);
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        button:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        button.active {
+            background: var(--accent);
+            color: var(--bg-color);
+            border-color: var(--accent);
+        }
+
+        section {
+            margin-bottom: 2rem;
+        }
+
+        .section-title {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-muted);
+            margin-bottom: 1rem;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 0.25rem;
+        }
+
+        .video-container {
+            position: relative;
+            width: 100%;
+            padding-top: 56.25%; /* 16:9 Aspect Ratio */
+            border-radius: 8px;
+            overflow: hidden;
+            background: #000;
+            border: 1px solid var(--border);
+        }
+
+        .video-container iframe {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border: 0;
+        }
+
+        .mixer-group {
+            margin-bottom: 1.25rem;
+        }
+
+        .mixer-group:last-child {
+            margin-bottom: 0;
+        }
+
+        .mixer-label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.9rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .mixer-name {
+            font-weight: 500;
+        }
+
+        .mixer-value {
+            color: var(--text-muted);
+            font-variant-numeric: tabular-nums;
+        }
+
+        input[type="range"] {
+            -webkit-appearance: none;
+            width: 100%;
+            height: 6px;
+            background: var(--border);
+            border-radius: 3px;
+            outline: none;
+            margin: 0;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: var(--text);
+            cursor: pointer;
+            transition: background 0.15s ease;
+        }
+
+        input[type="range"]::-webkit-slider-thumb:hover {
+            background: var(--accent);
+        }
+
+        .timer-display {
+            font-size: 2.5rem;
+            font-weight: 700;
+            text-align: center;
+            font-variant-numeric: tabular-nums;
+            margin: 1rem 0;
+            letter-spacing: -0.05em;
+        }
+
+        .timer-actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.5rem;
+        }
+    </style>
+</head>
+<body>
+
+<main>
+    <header>
+        <h1>ZONER // AUDIO</h1>
+        <div class="master-controls">
+            <button id="panicBtn" title="Mute all channels instantly">Panic</button>
+        </div>
+    </header>
+
+    <!-- Section 1: Primary Anchor (Video/Stream) -->
+    <section>
+        <div class="section-title">Primary Anchor</div>
+        <div class="video-container">
+            <!-- Defaulting to a live stream URL setup. Replace video ID as desired -->
+            <iframe id="youtubeStream" src="https://www.youtube.com/embed/jfKfPfyJRdk?enablejsapi=1&controls=1" allow="autoplay; encrypted-media" allowfullscreen></iframe>
+        </div>
+    </section>
+
+    <!-- Section 2: Secondary Ambient Mixer -->
+    <section>
+        <div class="section-title">Ambient Mix Matrix</div>
+        
+        <div class="mixer-group">
+            <div class="mixer-label">
+                <span class="mixer-name">🌧️ Steady Rain</span>
+                <span class="mixer-value" id="val-rain">0%</span>
+            </div>
+            <input type="range" id="layer-rain" min="0" max="1" step="0.01" value="0">
+            <audio id="audio-rain" loop preload="auto" src="https://assets.mixkit.co/active_storage/sfx/2433/2433-84.wav"></audio>
+        </div>
+
+        <div class="mixer-group">
+            <div class="mixer-label">
+                <span class="mixer-name">💨 Brown Noise</span>
+                <span class="mixer-value" id="val-noise">0%</span>
+            </div>
+            <input type="range" id="layer-noise" min="0" max="1" step="0.01" value="0">
+            <audio id="audio-noise" loop preload="auto" src="https://www.soundjay.com/nature/sounds/weather-wind-01.mp3"></audio>
+        </div>
+
+        <div class="mixer-group">
+            <div class="mixer-label">
+                <span class="mixer-name">☕ Cafe Murmur</span>
+                <span class="mixer-value" id="val-cafe">0%</span>
+            </div>
+            <input type="range" id="layer-cafe" min="0" max="1" step="0.01" value="0">
+            <!-- Using public sample loop file -->
+            <audio id="audio-cafe" loop preload="auto" src="https://assets.mixkit.co/active_storage/sfx/2355/2355-84.wav"></audio>
+        </div>
+    </section>
+
+    <!-- Section 3: Automation Engine -->
+    <section style="margin-bottom: 0;">
+        <div class="section-title">Fade-To-Focus Timer</div>
+        <div class="timer-display" id="timerDisplay">25:00</div>
+        <div class="timer-actions">
+            <button id="timerToggleBtn">Start Focus</button>
+            <button id="timerResetBtn">Reset</button>
+        </div>
+    </section>
+</main>
+
+<script>
+    // --- Application State Logic ---
+    const state = {
+        isMuted: false,
+        cachedVolumes: {},
+        timerInterval: null,
+        timeRemaining: 1500, // 25 minutes in seconds
+        isTimerRunning: false,
+        channels: ['rain', 'noise', 'cafe']
+    };
+
+    // --- DOM Elements Reference Matrix ---
+    const elements = {
+        panicBtn: document.getElementById('panicBtn'),
+        timerDisplay: document.getElementById('timerDisplay'),
+        timerToggleBtn: document.getElementById('timerToggleBtn'),
+        timerResetBtn: document.getElementById('timerResetBtn')
+    };
+
+    // Dynamic extraction setup for matching components per channel
+    state.channels.forEach(ch => {
+        elements[`slider-${ch}`] = document.getElementById(`layer-${ch}`);
+        elements[`audio-${ch}`] = document.getElementById(`audio-${ch}`);
+        elements[`val-${ch}`] = document.getElementById(`val-${ch}`);
+    });
+
+    // --- Lifecycle & Initialization Architecture ---
+    document.addEventListener('DOMContentLoaded', () => {
+        hydrateMixerState();
+        setupMixerEventListeners();
+        setupAutomationControlListeners();
+    });
+
+    // --- Audio Control & Management Core Engine ---
+    function setupMixerEventListeners() {
+        state.channels.forEach(ch => {
+            const slider = elements[`slider-${ch}`];
+            const audio = elements[`audio-${ch}`];
+            const feedback = elements[`val-${ch}`];
+
+            slider.addEventListener('input', (e) => {
+                const volumeValue = parseFloat(e.target.value);
+                
+                // Update feedback UI metric string natively
+                feedback.textContent = `${Math.round(volumeValue * 100)}%`;
+                
+                if (state.isMuted) return; // Retain slider state change but skip live output adjustment while muted
+
+                audio.volume = volumeValue;
+
+                // Handle system execution thresholds
+                if (volumeValue > 0 && audio.paused) {
+                    audio.play().catch(err => {
+                        console.warn("Media playback interaction policy containment block activated:", err.message);
+                    });
+                } else if (volumeValue === 0 && !audio.paused) {
+                    audio.pause();
+                }
+                
+                saveMixerState();
+            });
+        });
+    }
+
+    // --- Global Application Commands ---
+    elements.panicBtn.addEventListener('click', () => {
+        state.isMuted = !state.isMuted;
+        
+        if (state.isMuted) {
+            elements.panicBtn.classList.add('active');
+            elements.panicBtn.textContent = 'Muted';
+            
+            state.channels.forEach(ch => {
+                state.cachedVolumes[ch] = parseFloat(elements[`slider-${ch}`].value);
+                elements[`audio-${ch}`].volume = 0;
+            });
+        } else {
+            elements.panicBtn.classList.remove('active');
+            elements.panicBtn.textContent = 'Panic';
+            
+            state.channels.forEach(ch => {
+                const restoredVol = state.cachedVolumes[ch] || 0;
+                elements[`audio-${ch}`].volume = restoredVol;
+                if (restoredVol > 0 && elements[`audio-${ch}`].paused) {
+                    elements[`audio-${ch}`].play().catch(() => {});
+                }
+            });
+        }
+    });
+
+    // --- Session Cache System Architecture (localStorage) ---
+    function saveMixerState() {
+        const preferences = {};
+        state.channels.forEach(ch => {
+            preferences[ch] = elements[`slider-${ch}`].value;
+        });
+        localStorage.setItem('zoner_mixer_profile', JSON.stringify(preferences));
+    }
+
+    function hydrateMixerState() {
+        const cachedData = localStorage.getItem('zoner_mixer_profile');
+        if (!cachedData) return;
+
+        try {
+            const preferences = JSON.parse(cachedData);
+            state.channels.forEach(ch => {
+                if (preferences[ch] !== undefined) {
+                    const targetVol = preferences[ch];
+                    elements[`slider-${ch}`].value = targetVol;
+                    elements[`val-${ch}`].textContent = `${Math.round(targetVol * 100)}%`;
+                    elements[`audio-${ch}`].volume = parseFloat(targetVol);
+                }
+            });
+        } catch (e) {
+            console.error("Corrupt persistent layer state profile wiped:", e);
+            localStorage.removeItem('zoner_mixer_profile');
+        }
+    }
+
+    // --- Automation Timer Engine (Fade-To-Focus Logic) ---
+    function setupAutomationControlListeners() {
+        elements.timerToggleBtn.addEventListener('click', () => {
+            if (state.isTimerRunning) {
+                pauseTimer();
+            } else {
+                startTimer();
+            }
+        });
+
+        elements.timerResetBtn.addEventListener('click', resetTimer);
+    }
+
+    function startTimer() {
+        state.isTimerRunning = true;
+        elements.timerToggleBtn.textContent = 'Pause Box';
+        elements.timerToggleBtn.classList.add('active');
+
+        state.timerInterval = setInterval(() => {
+            state.timeRemaining--;
+            renderTimerUI();
+
+            // Run Automation check at exactly the last 60 seconds parameter
+            if (state.timeRemaining <= 60 && state.timeRemaining > 0) {
+                executeLinearFadeStep(state.timeRemaining);
+            }
+
+            if (state.timeRemaining <= 0) {
+                clearInterval(state.timerInterval);
+                handleSessionCompletion();
+            }
+        }, 1000);
+    }
+
+    function pauseTimer() {
+        state.isTimerRunning = false;
+        elements.timerToggleBtn.textContent = 'Resume';
+        elements.timerToggleBtn.classList.remove('active');
+        clearInterval(state.timerInterval);
+    }
+
+    function resetTimer() {
+        pauseTimer();
+        state.timeRemaining = 1500; 
+        elements.timerToggleBtn.textContent = 'Start Focus';
+        renderTimerUI();
+        hydrateMixerState(); // Revert audio output properties back to custom profile levels
+    }
+
+    function renderTimerUI() {
+        const mins = Math.floor(state.timeRemaining / 60).toString().padStart(2, '0');
+        const secs = (state.timeRemaining % 60).toString().padStart(2, '0');
+        elements.timerDisplay.textContent = `${mins}:${secs}`;
+    }
+
+    function executeLinearFadeStep(secondsLeft) {
+        // Calculate standard linear scaling multiplier based on time slot index mapping (60s countdown down to 0s)
+        const scaleFactor = secondsLeft / 60;
+
+        state.channels.forEach(ch => {
+            const baseTargetVol = parseFloat(elements[`slider-${ch}`].value);
+            if (baseTargetVol > 0 && !state.isMuted) {
+                // Decay target node output levels dynamically over linear path
+                elements[`audio-${ch}`].volume = baseTargetVol * scaleFactor;
+            }
+        });
+    }
+
+    function handleSessionCompletion() {
+        state.isTimerRunning = false;
+        elements.timerToggleBtn.textContent = 'Done';
+        state.channels.forEach(ch => {
+            elements[`audio-${ch}`].volume = 0;
+            elements[`audio-${ch}`].pause();
+        });
+        alert("Focus session complete. Peripheral environment isolation channels closed.");
+        resetTimer();
+    }
+</script>
+</body>
+</html>
